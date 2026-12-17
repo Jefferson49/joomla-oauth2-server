@@ -18,6 +18,7 @@ defined( '_JEXEC' ) or die( 'Restricted access' );
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Uri\Uri;
 
 jimport( 'joomla.plugin.plugin' );
 jimport('oauth2serverlib.utility.OAuth2ServerUtility');
@@ -36,34 +37,13 @@ class plgUserOauth2server extends CMSPlugin
 
 	public function onUserAfterLogin($options) {
 
-		$cookie = Factory::getApplication()->input->cookie->getArray();
+		$app = Factory::getApplication();
+		$authorize_uri = $app->getSession()->get(OAuth2ServerUtility::SESSION_AUTHORIZE_URI, '');
+		$cookie = $app->input->cookie->getArray();
 
-		if(isset($cookie[OAuth2ServerUtility::RESPONSE_PARAMS])){
-			$response_params = json_decode(stripslashes($cookie[OAuth2ServerUtility::RESPONSE_PARAMS]),true);
-			$client_id    = $response_params['client_id'];
-			$redirect_uri = $response_params['redirect_uri'];
-			$state        = $response_params['state'];
-
-			$user = Factory::getApplication()->getIdentity();
-			$user_id = $user->get('id');
-
-			//Generate a new random code
-			$randcode = OAuth2ServerUtility::generateRandomString();
-
-			//Remember the  new random code in the database
-			OAuth2ServerUtility::persistAutorizationCode($user_id, $randcode, $client_id);
-
-			//Clear the cookie that was set to remember the response parameters
-			OAuth2ServerUtility::clearOAuthResponseParamsCookie();
-
-			//Send Authorization Response (RFC 6749 Section 4.1.2); redirect the browser
-			$redirect_uri = OAuth2ServerUtility::createUrl($redirect_uri, [
-				'code'  => $randcode,
-				'state' => $state
-			]);
-
-			$app = Factory::getApplication();
-			$app->redirect($redirect_uri);
+		if ($app->isClient('site') && isset($cookie[OAuth2ServerUtility::RESPONSE_PARAMS])
+			&& $authorize_uri !== '' && Uri::isInternal($authorize_uri)) {
+			$app->redirect($authorize_uri);
 		}
 	}
 }

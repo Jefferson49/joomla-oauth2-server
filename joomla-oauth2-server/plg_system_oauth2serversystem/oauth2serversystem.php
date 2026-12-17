@@ -25,6 +25,18 @@ jimport( 'joomla.plugin.plugin' );
 jimport('oauth2serverlib.utility.OAuth2ServerUtility');
 class plgSystemOauth2serversystem extends CMSPlugin
 {
+    private $deferredAuthorization = false;
+
+    public function onAfterDispatch()
+    {
+        $app = Factory::getApplication();
+
+        if ($this->deferredAuthorization && $app->isClient('site'))
+        {
+            $this->onAfterInitialise();
+        }
+    }
+
 	public function onAfterInitialise()
 	{
 		$get = Factory::getApplication()->input->get->getArray();
@@ -160,6 +172,17 @@ class plgSystemOauth2serversystem extends CMSPlugin
             //If a user is logged in, generate a new random code and redirect to the client app with the code and state parameters
             if($user_id !== 0)
             {
+                $session = $app->getSession();
+
+                // Joomla checks MFA after routing, not before onAfterInitialise or onAfterRoute.
+                if (version_compare(JVERSION, '4.2.0', '>=')
+                    && (!$session->get('com_users.mfa_checked', 0) || $session->get('com_users.mandatory_mfa_setup', 0)))
+                {
+                    $session->set('com_users.return_url', Uri::getInstance()->toString());
+                    $this->deferredAuthorization = true;
+                    return;
+                }
+
                 $customerResult = OAuth2ServerUtility::miniOauthFetchDb('#__users',array("id"=>$user->id),'loadAssoc','*');
 
                 if($customerResult !== null) {
@@ -167,6 +190,9 @@ class plgSystemOauth2serversystem extends CMSPlugin
 
                     //Remember the randcode in the database
                     OAuth2ServerUtility::persistAutorizationCode($user_id, $randcode, $client_id);
+
+                    $session->clear(OAuth2ServerUtility::SESSION_AUTHORIZE_URI);
+                    OAuth2ServerUtility::clearOAuthResponseParamsCookie();
 
                     //Send Authorization Response (RFC 6749 Section 4.1.2); redirect the browser
                     $redirect_uri = OAuth2ServerUtility::createUrl($redirect_uri, [
@@ -193,6 +219,7 @@ class plgSystemOauth2serversystem extends CMSPlugin
             ];
 
             OAuth2ServerUtility::setOAuthResponseParamsCookie($oauth_response_params);
+            $app->getSession()->set(OAuth2ServerUtility::SESSION_AUTHORIZE_URI, Uri::getInstance()->toString());
 
             //If a Joomla login link was provided, use it; otherwise use default
             if ($customerResult['login_link'] !== '') {

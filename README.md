@@ -20,6 +20,8 @@ This README file contains the following main sections:
 ## IMPORTANT SECURITY NOTES
 It is **highly recommended to use** the **HTTPS** protocol for your Joomla installation. The [HTTPS](https://en.wikipedia.org/wiki/HTTPS) protocol will ensure the encryption of the communication between OAuth clients and the Joomla authorization provider. This will allow secure exchange of secret IDs and secret access tokens.
 
+If Joomla requires multi-factor authentication, users must complete it before an OAuth authorization code is issued.
+
 ##  Installation
 + Install the extension in the Joomla administration backend
 + Open the backend menu: Components / OAuth 2.0 Server / Configure OAuth

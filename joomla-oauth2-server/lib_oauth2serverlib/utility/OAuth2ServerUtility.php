@@ -44,6 +44,7 @@ class OAuth2ServerUtility
 
 	public const RESPONSE_PARAMS           = 'response_params';
 	public const SESSION_REDIRECT_URI      = 'oauth2server.redirect_uri';
+	public const SESSION_AUTHORIZE_URI     = 'oauth2server.authorize_uri';
 
 
 	public static function GetPluginVersion()
