@@ -65,9 +65,9 @@ If you experience any bugs [create a new issue](https://github.com/Jefferson49/j
 ## License
 + [GNU General Public License, Version 3](LICENSE.md)
 + Joomla
-    + Copyright (c) 2005-2024 [Open Source Matters, Inc.](https://www.opensourcematters.org)
+    + Copyright (c) 2005-2026 [Open Source Matters, Inc.](https://www.opensourcematters.org)
 + OAuth Server for Joomla (Joomla extension)
-    + Copyright (c) 2016 [miniOrange](https://www.miniorange.com). All Rights Reserved.
+    + Copyright (c) 2016-2024 [miniOrange](https://www.miniorange.com). All Rights Reserved.
 + Joomla OAuth 2.0 Server (webtrees custom module)
     + Copyright (c) 2026 [Jefferson49](https://github.com/Jefferson49)
 
